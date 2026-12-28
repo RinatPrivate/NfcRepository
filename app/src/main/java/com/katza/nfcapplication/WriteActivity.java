@@ -8,7 +8,6 @@ import android.nfc.NdefRecord;
 import android.nfc.NfcAdapter;
 import android.nfc.Tag;
 import android.nfc.tech.Ndef;
-import android.nfc.tech.NfcF;
 import android.os.Build;
 import android.os.Bundle;
 import android.widget.EditText;
@@ -25,7 +24,7 @@ public class WriteActivity extends AppCompatActivity {
     EditText editText;
 
     IntentFilter[] intentFiltersArray;
-    String[][] techListsArray = new String[][]{new String[]{NfcF.class.getName()}};
+    String[][] techListsArray = new String[][]{new String[]{Ndef.class.getName()}};
     NfcAdapter nfcAdapter;
     PendingIntent pendingIntent;
 
@@ -53,11 +52,14 @@ public class WriteActivity extends AppCompatActivity {
 
         // prepare pending Intent
         Intent intent = new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int flags = 0;
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_MUTABLE);
-        } else {
-            pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
+            flags = PendingIntent.FLAG_MUTABLE;
         }
+
+        pendingIntent = PendingIntent.getActivity(
+                this, 0, intent, flags);
 
         IntentFilter ndef = new IntentFilter(NfcAdapter.ACTION_NDEF_DISCOVERED);
         try {
@@ -122,7 +124,7 @@ public class WriteActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
-        if (this.isFinishing() && nfcAdapter != null) {
+        if (nfcAdapter != null) {
             nfcAdapter.disableForegroundDispatch(this);
         }
         super.onPause();
